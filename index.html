@@ -51,6 +51,24 @@ main:focus{outline:none}
 @keyframes drift{to{transform:translate3d(6vmax,-4vmax,0) rotate(8deg)}}
 body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){.env{animation:none}}
+/* intro loader */
+#intro{display:none}
+.intro #intro{display:grid;place-items:center;position:fixed;inset:0;z-index:300;pointer-events:none}
+#intro::before{content:"";position:absolute;inset:0;background:var(--canvas);transition:opacity .4s ease .5s}
+#intro .ibox{position:relative;display:flex;flex-direction:column;align-items:center}
+#intro .iwrap{width:min(64vw,300px);transition:transform .75s cubic-bezier(.65,0,.25,1)}
+#intro .iwrap img{width:100%;height:auto;opacity:0;transform:translateY(12px) scale(.94);animation:ilogo .7s var(--ease) .05s forwards}
+#intro .ibar{width:min(36vw,160px);height:3px;margin-top:26px;border-radius:3px;background:rgba(24,59,102,.10);overflow:hidden;transition:opacity .25s}
+#intro .ibar i{display:block;height:100%;background:var(--brand);transform:scaleX(0);transform-origin:left;animation:ibar 1s var(--ease) .25s forwards}
+@keyframes ilogo{to{opacity:1;transform:none}}
+@keyframes ibar{to{transform:scaleX(1)}}
+.intro body{overflow:hidden}
+.intro .logo img{opacity:0}
+.intro-out #intro::before{opacity:0}
+.intro-out #intro .ibar{opacity:0}
+.intro-out body{overflow:visible}
+@media (prefers-reduced-motion:reduce){#intro{display:none!important}}
+
 
 /* type */
 .eyebrow{font-family:var(--mono);font-size:clamp(13px,1.1vw,15px);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-ink)}
@@ -474,12 +492,19 @@ footer{background:var(--light);color:var(--grey);font-size:12.5px;line-height:1.
  }
 }
 </script>
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(h){h.classList.add('js');try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('sr-intro')){h.classList.add('intro');sessionStorage.setItem('sr-intro','1')}}catch(e){}})(document.documentElement)</script>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FEC322"/><stop offset=".3" stop-color="#FDA91E"/><stop offset=".65" stop-color="#FC801B"/><stop offset="1" stop-color="#F75F1C"/></linearGradient><linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FDA91E" stop-opacity=".55"/><stop offset="1" stop-color="#FDA91E" stop-opacity="0"/></linearGradient></defs></svg>
 
+<div id="intro" aria-hidden="true"><div class="ibox"><div class="iwrap"><img src="images/logo-nav.svg" alt="" width="170" height="42"></div><div class="ibar"><i></i></div></div></div>
+<script>(function(){var h=document.documentElement;if(!h.classList.contains('intro'))return;var t0=performance.now(),done=false;
+function finish(){if(done)return;done=true;var w=document.querySelector('#intro .iwrap'),t=document.querySelector('.logo img');
+try{var a=w.getBoundingClientRect(),b=t.getBoundingClientRect();if(b.width&&a.width){w.style.transform='translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+(b.width/a.width)+')'}}catch(e){}
+h.classList.add('intro-out');setTimeout(function(){var i=document.getElementById('intro');if(i)i.remove();h.classList.remove('intro','intro-out')},950)}
+function ready(){setTimeout(finish,Math.max(0,1250-(performance.now()-t0)))}
+if(document.readyState==='complete')ready();else addEventListener('load',ready);setTimeout(finish,2200)})()</script>
 <a class="skip" href="#top">Skip to content</a>
 <div class="env" aria-hidden="true"></div>
 <header class="nav" id="nav">
